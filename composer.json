@@ -1,20 +1,20 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "kmdabdulla/oon",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Oon — a private food journal for restaurants and dishes.",
     "keywords": [
         "laravel",
-        "framework"
+        "food",
+        "journal",
+        "restaurants"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.5",
         "guzzlehttp/guzzle": "^8.6",
-        "hidehalo/nanoid-php": "^2.0",
         "laravel/framework": "^13.8",
         "laravel/sanctum": "^4.3",
-        "laravel/socialite": "^5.29",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.35",
         "resend/resend-php": "^1.7"

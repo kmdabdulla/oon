@@ -10,7 +10,6 @@
     "skills": [
         "infer-conventions",
         "laravel-best-practices",
-        "testing-best-practices",
-        "socialite-development"
+        "testing-best-practices"
     ]
 }

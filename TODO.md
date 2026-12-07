@@ -1,17 +1,36 @@
 # Project TODOs
 
-## Legal & Compliance
+## Data Layer
 
-- [ ] Generate Terms + Privacy Policy (TermsFeed free generators now; Termageddon auto-updating service before launch)
-- [ ] Include a **Cookies** subsection in the Privacy Policy (session/auth cookies only — no consent banner needed until tracking/analytics cookies are added)
-- [ ] Create `/terms` and `/privacy` pages in the SPA (or host docs externally) and wire the placeholder links in `LoginForm`/`SignupForm` (currently `href="#"`)
+- [ ] Plan and add lists, restaurants, and dishes owned by `user_id`
+- [ ] Add ratings, favourites, notes, visit/tried dates, and tags
+- [ ] Add image upload/storage and a default share cover
+- [ ] Add Google Places restaurant search and manual entry
+- [ ] Replace the placeholder public share page with real entries
+- [ ] Add per-list share links and share enable/disable controls
+- [ ] Add search, filters, and stats
+- [ ] Decide whether lists use a direct `food_list_id` or a many-to-many restaurant/list relation
 
-## Tooling
+## Access Layer Follow-ups
 
-- [ ] Install frontend test tooling (Vitest unit + React Testing Library integration + Playwright e2e) — `spa/tests/` directory is reserved in the architecture guide
+- [ ] Decide whether recovery emails need a separate verification step
+- [ ] Tune the five-attempt IP throttle if shared networks become a problem
+- [ ] Add a "rotate username" confirmation flow if changing usernames becomes common
+- [ ] Add an owner-facing device/session list only if the product needs it
+- [ ] Add optional frontend auth/access tests (Vitest + RTL + Playwright) if the SPA grows complex
 
-## New Project Setup
+## Frontend
 
-- [ ] Replace `APP_NAME` / `VITE_APP_NAME` (branding is env-driven: mail subject, mail templates, SPA auth pages, browser tab title)
-- [ ] Configure Resend domain + `MAIL_FROM_ADDRESS`; add `AWS_URL` manually in the Cloud dashboard if using Laravel Cloud Object Storage
-- [ ] Set up Google OAuth credentials (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) and authorized redirect URIs
+- [ ] Replace the dashboard placeholder with the real journal
+- [ ] Mobile pass on welcome, unlock, recovery, and settings
+- [ ] Add a proper empty state and loading skeletons for the data layer
+- [ ] Add copy/QR affordances for public share links if useful
+
+## Tooling & Deployment
+
+- [ ] Configure Resend and a verified sender for production recovery email
+- [ ] Configure S3/R2 and `storage:link` when image uploads land
+- [ ] Back up and keep `APP_KEY` stable (encrypted usernames and sessions depend on it)
+- [ ] Add a dependency-watch reminder for Composer and Bun
+- [ ] Add Terms/Privacy pages if the app is opened beyond personal use
+- [ ] Add a data retention/cleanup policy for abandoned anonymous journals

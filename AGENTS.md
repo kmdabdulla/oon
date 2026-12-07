@@ -211,6 +211,19 @@ Never hand-edit the Boost templates or the generated block to "fix" removed cont
 - Add missing details **outside** the `<laravel-boost-guidelines>` block, then commit them with the change.
 - Verify new sections survive regeneration with `vendor/bin/sail artisan boost:update --ansi` and `grep "<your section>" AGENTS.md`.
 
+## Laravel & Testing Practices
+
+- Read `.ai/rules/index.md` and every rule file whose globs cover the paths you are changing. Run `grep -rin 'keyword' .ai/rules` for cross-cutting rules.
+- Use Form Requests for validation and authorization. Pass only `validated()` or `safe()` data onward; never use `$request->all()`.
+- Keep controller → Form Request → Service → Repository → Model. Controllers coordinate HTTP and own `Auth::login`/`Auth::logout`; services orchestrate; repositories own model queries.
+- Use policies or gates for user-owned resources. Scope by `user_id` and return `404` for another owner's records instead of confirming existence.
+- Eager-load relationships and paginate with a deterministic order. Add indexes for real query patterns and avoid N+1 queries.
+- Use database transactions for multi-write operations and unique constraints for invariants. Validation alone does not prevent races.
+- Return Eloquent API Resources in the `{data: ...}` envelope and never expose credentials, hashes, or private fields.
+- Use `declare(strict_types=1)`, explicit types, constructor promotion, and Pint. Keep dependencies stable unless the user approves a change.
+- Test behavior with Pest feature tests: authentication, ownership, validation, persistence, rate limits, and important failure modes. Use `Mail::fake()` and `assertQueued` for recovery mail.
+- The SPA uses Bun on the host; do not run Node commands through Sail or start the Vite server without being asked.
+
 ## Backend Architecture — Access Layer
 
 The application is Laravel 13 on PHP 8.5, using **session auth only**. There is no password login, signup, Google OAuth, email verification, account model, device table, or Sanctum token flow.

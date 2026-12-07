@@ -1,56 +1,146 @@
-# SaaS Starter Template
+# Oon
 
-A production-grade SaaS starter: Laravel 13 backend + React SPA frontend, pre-built with a complete, tested auth & account stack. Use it as the starting point for new projects via the GitHub **template** button (or `gh repo create <name> --template kmdabdulla/saas-template`).
+A private food journal for the restaurants and dishes you have tried. Start instantly without an account, then optionally add a private username and recovery email so you can open the journal on another device. Share a read-only link with anyone.
 
-## What's Included
+## Status
 
-**Backend (Laravel 13, API + session auth)**
-- Email/password signup & login (NIST password policy, `Password::uncompromised()` in production, login throttling)
-- Google OAuth sign-in via Socialite with account linking (email-match guarantee), soft-deleted social rows restored on re-login
-- Password reset via reset **link** (OWASP pattern — no OTP): 60-min expiry, single-use, SHA-256 at rest, anti-enumeration
-- Email verification with signed links; queued `WelcomeEmail` (Resend) sent only on first-time creation
-- Profile management: name/avatar, email change, password change, Google link/unlink, account soft-delete
-- Settings: account name + logo upload (local `public` disk in dev, Laravel Cloud Object Storage/R2 in prod)
-- Architecture: Controller → Form Request → Service → Repository → Model; Eloquent API Resources with `{data: ...}` envelope; UUID ids; repositories guard no-op writes
-- Full Pest test suite (auth, settings, mail, OAuth)
+The **access layer is complete**:
 
-**Frontend (React 19 SPA in `spa/`)**
-- Vite 8 + TypeScript 6 + Tailwind 4 (Base UI + shadcn-style `base-mira` components)
-- TanStack Router (file-based, route guards, auth bootstrap), TanStack Query, TanStack Store
-- Axios client with CSRF handling, 401/419 interception; auth store with session bootstrap
-- Feature-first structure (`src/features/<domain>/`); dark-mode default
-- Pages: login, signup, forgot/reset password, dashboard, profile, settings (Account + Billing sections)
+- anonymous journal creation
+- private username + recovery email
+- session-based unlock and lock
+- five-attempt limit with email recovery
+- read-only public share links
+- access and sharing settings
+
+The **data layer is next**: lists, restaurants, dishes, images, search, and the real public share page. The current public page is a placeholder.
 
 ## Stack
 
 | Layer | Tech |
 | --- | --- |
-| Backend | PHP 8.5, Laravel 13, Sanctum, Socialite, Pest |
-| Frontend | React 19, Vite 8, TypeScript, Tailwind 4, TanStack (Router/Query/Store), axios |
-| Queue/Mail | Redis + queue worker, Resend |
-| Storage | Local `public` disk (dev) / S3-compatible (prod, e.g. R2) |
-| Dev env | Laravel Sail (Docker), bun |
+| Backend | PHP 8.5, Laravel 13, session auth, Pest |
+| Frontend | React 19, Vite 8, TypeScript 6, Tailwind 4, TanStack Router/Query/Store, Base UI + shadcn-style components |
+| Data | MySQL 8.4, Redis |
+| Dev | Laravel Sail (Docker), Bun 1.4 |
+| Mail | Local log driver; queued recovery mail; Resend optional in production |
 
-## Setup (dev)
+There is no password login, OAuth, PIN, account model, or billing. One `users` row is the owner and the journal workspace. Lists and restaurants will attach to `user_id`.
 
-1. `git clone <your new repo>` / create from template
-2. `cp .env.example .env` and fill in: `APP_KEY` (via `sail artisan key:generate`), `APP_NAME`, `FRONTEND_URL`, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`
-3. `vendor/bin/sail up -d` then `vendor/bin/sail artisan migrate --seed`
-4. `cp spa/.env.example spa/.env` — set `VITE_APP_NAME` (branding in SPA auth pages + tab title)
-5. `cd spa && bun install && bun run dev` (port 5174; Laravel serves on port 80)
-6. `sail artisan storage:link` (dev logo uploads)
-7. Tests: `sail test` · SPA checks: `bun run lint`, `bun run typecheck`, `bun run build`
+## Local development
 
-## New-Project Checklist
+### 1. Backend
 
-1. Rename the repo; set `APP_NAME` and `VITE_APP_NAME` (drives mail subject/templates, SPA auth copy, tab title)
-2. Verify Resend domain + `MAIL_FROM_ADDRESS`; in Laravel Cloud add `AWS_URL` manually for absolute asset URLs
-3. Register Google OAuth credentials + authorized redirect URIs
-4. Wire the Terms/Privacy links in `LoginForm`/`SignupForm` (currently `href="#"`) — see `TODO.md`
-5. Swap the generic logo/icon placeholders (`SparklesIcon`) for real branding
+```bash
+cp .env.example .env
+vendor/bin/sail up -d
+vendor/bin/sail artisan key:generate
+vendor/bin/sail artisan migrate
+```
 
-## Maintenance Notes
+Laravel runs at **http://localhost**. MySQL and Redis run in Sail. The queue worker is part of the Compose stack.
 
-- **Templates intentionally diverge**: new projects are snapshots — do NOT try to sync upstream. Backport shared improvements (auth/settings flows) manually when worthwhile.
-- Keep dependencies fresh by periodically running `composer update` and `bun update` in the template itself.
-- Architecture & conventions live in `AGENTS.md` (agent-readable). Keep it in sync when changing patterns.
+Local mail uses the `log` driver. Recovery links appear in:
+
+```text
+storage/logs/laravel.log
+```
+
+### 2. Frontend
+
+The SPA is a separate Vite app. Run it on the host with Bun, not through Sail.
+
+```bash
+cd spa
+cp .env.example .env
+bun install
+bun run dev
+```
+
+The SPA runs at **http://localhost:5174**.
+
+## Access flow
+
+1. **First visit** — `Start a new journal`. No username, email, or password prompt.
+2. **Save access** in Settings — choose a private username and recovery email.
+3. **New device** — enter the private username only.
+4. **Five failed attempts** — username entry is blocked; recover via the recovery email.
+5. **Recovery link** — confirm on the page, then keep or change the username.
+6. **Share** — create a random read-only link from Settings. It never contains the username or email.
+
+The username is treated like a password:
+
+- stored with Laravel's `encrypted` cast for owner display
+- indexed by `username_lookup`, a deterministic HMAC-SHA256 blind index
+- never returned by boot, public, or log output
+- `APP_KEY` must stay stable
+
+## API overview
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/session` | Welcome or ready state |
+| `POST` | `/api/workspaces` | Start an anonymous journal |
+| `POST` | `/api/lock` | Lock the journal |
+| `POST` | `/api/unlock` | Unlock with a private username |
+| `POST` | `/api/recovery` | Request a recovery email |
+| `POST` | `/api/recovery/verify` | Verify a recovery token |
+| `GET/PUT` | `/api/security` | Read/update username + recovery email |
+| `GET` | `/api/security/username` | Reveal the username to the owner |
+| `GET` | `/api/security/username-suggestion` | Get a suggested username |
+| `POST` | `/api/security/share` | Enable, disable, or rotate the share link |
+| `GET` | `/api/public/workspaces/{slug}` | Public read-only payload (placeholder) |
+
+All access routes use the `web` middleware and the `auth` guard. The SPA sends the session cookie and CSRF token through the shared axios client.
+
+## Testing
+
+Backend:
+
+```bash
+vendor/bin/sail test --compact
+```
+
+Frontend:
+
+```bash
+cd spa
+bun run typecheck
+bun run lint
+bun run build
+```
+
+Format PHP changes with:
+
+```bash
+vendor/bin/sail bin pint --dirty --format agent
+```
+
+## Project structure
+
+```text
+app/Http/Controllers/Access/     session, unlock, recovery, security
+app/Services/Access/             username, security, recovery, sharing, throttle
+app/Repositories/UserRepository  the only user query layer
+spa/src/features/access/         access store, queries, pages, settings cards
+spa/src/routes/                  welcome, unlock, recovery, settings, public share
+tests/Feature/Access/            access feature tests
+```
+
+## AI guidance
+
+- `AGENTS.md` contains the generated Boost guidelines and the hand-maintained project rules.
+- `.ai/rules/` contains path-scoped conventions for backend, HTTP, data, tests, and frontend.
+- Boost, shadcn, and TanStack MCP servers are configured in `opencode.json`.
+- Read the relevant `.ai/rules` files before changing a path. Keep new durable conventions there and in `AGENTS.md`.
+
+## Next
+
+Plan the data layer before adding tables. The expected next entities are:
+
+- lists (multiple journals/collections per owner)
+- restaurants
+- dishes
+- tags, ratings, notes, images
+- public share content and per-list share links
+- Google Places search and image storage
