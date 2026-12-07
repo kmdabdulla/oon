@@ -15,10 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
         $middleware->redirectGuestsTo(fn (Request $request) => $request->expectsJson()
             ? null
-            : config('app.frontend_url').'/login');
+            : config('app.frontend_url').'/welcome');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,7 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { env } from "@/config/env";
-import { setGuest } from "@/features/auth/store";
+import { setWelcome } from "@/features/access/store";
 
 type RetriedConfig = InternalAxiosRequestConfig & { _csrfRetried?: boolean };
 
@@ -20,7 +20,7 @@ apiClient.interceptors.response.use(
         const { response } = error;
 
         if (response?.status === 401) {
-            setGuest();
+            setWelcome();
         }
 
         if (response?.status === 419 && config && !config._csrfRetried) {

@@ -2,23 +2,31 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\VerificationController;
-use App\Http\Resources\UserResource;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Access\RecoveryController;
+use App\Http\Controllers\Access\SecurityController;
+use App\Http\Controllers\Access\SessionController;
+use App\Http\Controllers\Access\UnlockController;
+use App\Http\Controllers\PublicWorkspace\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function (Request $request) {
-        return new UserResource($request->user()->load(['account', 'socialAccounts']));
-    });
+Route::middleware('web')->group(function () {
+    Route::get('/session', [SessionController::class, 'show'])->middleware('throttle:60,1');
+    Route::post('/workspaces', [SessionController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:30,1');
 
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::put('/settings', [SettingsController::class, 'update']);
-    Route::put('/profile/password', [ProfileController::class, 'changePassword']);
-    Route::delete('/profile', [ProfileController::class, 'destroy']);
-    Route::delete('/profile/social-accounts/{socialAccount}', [ProfileController::class, 'unlinkSocialAccount']);
-    Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
-        ->middleware('throttle:email-verification');
+    Route::post('/recovery', [RecoveryController::class, 'store'])->middleware('throttle:recovery');
+    Route::post('/recovery/verify', [RecoveryController::class, 'verify'])->middleware('throttle:10,1');
+
+    Route::get('/public/workspaces/{workspace:share_slug}', [WorkspaceController::class, 'show'])
+        ->middleware('throttle:60,1');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/lock', [SessionController::class, 'destroy']);
+
+        Route::get('/security', [SecurityController::class, 'show']);
+        Route::put('/security', [SecurityController::class, 'update']);
+        Route::get('/security/username', [SecurityController::class, 'revealUsername']);
+        Route::get('/security/username-suggestion', [SecurityController::class, 'suggestUsername']);
+        Route::post('/security/share', [SecurityController::class, 'share']);
+    });
 });

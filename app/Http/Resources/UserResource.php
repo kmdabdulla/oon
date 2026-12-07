@@ -10,8 +10,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
-     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -20,16 +18,18 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'email_verified_at' => $this->email_verified_at,
-            'has_password' => $this->password !== null,
-            'avatar' => $this->socialAccounts->firstWhere('avatar', '!=', null)?->avatar,
-            'social_accounts' => $this->whenLoaded('socialAccounts', fn () => $this->socialAccounts->map(fn ($socialAccount) => [
-                'id' => $socialAccount->id,
-                'provider' => $socialAccount->provider,
-                'email' => $socialAccount->email,
-                'avatar' => $socialAccount->avatar,
-            ])->values()),
-            'account' => $this->whenLoaded('account', fn () => new AccountResource($this->account)),
+            'has_username' => $this->hasUsername(),
+            'share_enabled' => $this->share_enabled,
+            'share_url' => $this->shareUrl(),
         ];
+    }
+
+    private function shareUrl(): ?string
+    {
+        if (! $this->share_enabled || $this->share_slug === null) {
+            return null;
+        }
+
+        return rtrim((string) config('app.frontend_url'), '/').'/s/'.$this->share_slug;
     }
 }

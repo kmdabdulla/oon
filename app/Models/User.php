@@ -9,39 +9,52 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'email_verified_at', 'password'])]
-#[Hidden(['password'])]
+#[Fillable([
+    'name',
+    'email',
+    'username_encrypted',
+    'username_lookup',
+    'share_slug',
+    'share_enabled',
+    'recovery_token_hash',
+    'recovery_token_expires_at',
+])]
+#[Hidden([
+    'username_encrypted',
+    'username_lookup',
+    'recovery_token_hash',
+    'recovery_token_expires_at',
+])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasVersion4Uuids, Notifiable, SoftDeletes;
 
     /**
-     * Get the attributes that should be cast.
-     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'share_enabled' => false,
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'share_enabled' => 'boolean',
+            'username_encrypted' => 'encrypted',
+            'recovery_token_expires_at' => 'datetime',
         ];
     }
 
-    public function socialAccounts(): HasMany
+    public function hasUsername(): bool
     {
-        return $this->hasMany(UserSocialAccount::class);
-    }
-
-    public function account(): HasOne
-    {
-        return $this->hasOne(Account::class);
+        return $this->username_lookup !== null;
     }
 }

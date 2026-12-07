@@ -31,6 +31,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@g7aro/tanstack-mcp": "^1.1.1",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/router-plugin": "^1.170.1",
         "@types/node": "^26.6.11",

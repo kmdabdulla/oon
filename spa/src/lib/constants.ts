@@ -1,5 +1,6 @@
 export const QUERY_KEYS = {
-    me: ["auth", "me"] as const,
+    session: ["access", "session"] as const,
+    security: ["access", "security"] as const,
+    usernameSuggestion: ["access", "username-suggestion"] as const,
+    publicWorkspace: (slug: string) => ["access", "public", slug] as const,
 };
-
-export const PASSWORD_RESET_EMAIL_KEY = "password_reset_email";

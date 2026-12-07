@@ -6,18 +6,13 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
-
     /**
      * Define the model's default state.
      *
@@ -26,20 +21,35 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'name' => fake()->words(2, true),
+            'email' => null,
+            'username_encrypted' => null,
+            'username_lookup' => null,
+            'share_slug' => null,
+            'share_enabled' => false,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function secured(?string $username = null, ?string $email = null): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        $username ??= 'test-'.Str::lower(Str::random(8));
+
+        return $this->state(fn () => [
+            'email' => $email ?? fake()->unique()->safeEmail(),
+            'username_encrypted' => $username,
+            'username_lookup' => hash_hmac(
+                'sha256',
+                Str::lower($username),
+                (string) config('app.key'),
+            ),
+        ]);
+    }
+
+    public function shared(?string $slug = null): static
+    {
+        return $this->state(fn () => [
+            'share_slug' => $slug ?? Str::lower(Str::random(12)),
+            'share_enabled' => true,
         ]);
     }
 }

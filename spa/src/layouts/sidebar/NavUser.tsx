@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -14,14 +14,13 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar";
-import { useLogout, useUser } from "@/features/auth/hooks/useAuth";
+import { useLock } from "@/features/access/hooks/useAccess";
+import { useUser } from "@/features/access/store";
 import { cn, initials } from "@/lib/utils";
 import { setTheme, useTheme, type Theme } from "@/lib/theme";
-import { useRouter } from "@tanstack/react-router";
 import {
     ChevronsUpDownIcon,
-    CircleUserRoundIcon,
-    LogOutIcon,
+    LockIcon,
     MonitorIcon,
     MoonIcon,
     SunIcon,
@@ -53,14 +52,13 @@ function CurrentThemeIcon() {
 }
 
 export function NavUser() {
-    const router = useRouter();
     const user = useUser();
-    const logout = useLogout();
+    const lock = useLock();
     const theme = useTheme();
     const { isMobile } = useSidebar();
 
     const name = user?.name ?? "";
-    const email = user?.email ?? "";
+    const email = user?.email ?? "Browser-only journal";
 
     return (
         <SidebarMenu>
@@ -75,9 +73,6 @@ export function NavUser() {
                         }
                     >
                         <Avatar>
-                            {user?.avatar && (
-                                <AvatarImage src={user.avatar} alt={name} />
-                            )}
                             <AvatarFallback className="text-xs">
                                 {initials(name)}
                             </AvatarFallback>
@@ -98,12 +93,6 @@ export function NavUser() {
                             <DropdownMenuLabel className="p-0 font-normal">
                                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                     <Avatar>
-                                        {user?.avatar && (
-                                            <AvatarImage
-                                                src={user.avatar}
-                                                alt={name}
-                                            />
-                                        )}
                                         <AvatarFallback className="text-xs">
                                             {initials(name)}
                                         </AvatarFallback>
@@ -121,14 +110,6 @@ export function NavUser() {
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem
-                                onClick={() =>
-                                    router.navigate({ to: "/profile" })
-                                }
-                            >
-                                <CircleUserRoundIcon />
-                                My Profile
-                            </DropdownMenuItem>
                             <DropdownMenuItem>
                                 <CurrentThemeIcon />
                                 Appearance
@@ -158,11 +139,11 @@ export function NavUser() {
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                            disabled={logout.isPending}
-                            onClick={() => logout.mutate()}
+                            disabled={lock.isPending}
+                            onClick={() => lock.mutate()}
                         >
-                            <LogOutIcon />
-                            {logout.isPending ? "Logging out…" : "Log out"}
+                            <LockIcon />
+                            {lock.isPending ? "Locking…" : "Lock journal"}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

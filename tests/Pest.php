@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /*
@@ -17,8 +18,12 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(LazilyRefreshDatabase::class)
     ->in('Feature');
+
+beforeEach(function () {
+    Cache::flush();
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -46,7 +51,22 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function recoveryTokenFromUrl(string $url): string
 {
-    // ..
+    $query = parse_url($url, PHP_URL_QUERY);
+
+    if (! is_string($query)) {
+        return '';
+    }
+
+    parse_str($query, $parameters);
+
+    return is_string($parameters['token'] ?? null) ? $parameters['token'] : '';
+}
+
+function shareSlugFromUrl(string $url): string
+{
+    $path = parse_url($url, PHP_URL_PATH);
+
+    return is_string($path) ? basename($path) : '';
 }

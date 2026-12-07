@@ -10,39 +10,32 @@
 
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as AppRouteImport } from "./routes/_app";
-import { Route as ForgotPasswordRouteImport } from "./routes/forgot-password";
-import { Route as LoginRouteImport } from "./routes/login";
-import { Route as ResetPasswordRouteImport } from "./routes/reset-password";
-import { Route as SignupRouteImport } from "./routes/signup";
+import { Route as RecoverRouteImport } from "./routes/recover";
+import { Route as UnlockRouteImport } from "./routes/unlock";
+import { Route as WelcomeRouteImport } from "./routes/welcome";
 import { Route as AppIndexRouteImport } from "./routes/_app.index";
 import { Route as AppDashboardRouteImport } from "./routes/_app.dashboard";
-import { Route as AppProfileRouteImport } from "./routes/_app.profile";
 import { Route as AppSettingsRouteImport } from "./routes/_app.settings";
-import { Route as AppSettingsIndexRouteImport } from "./routes/_app.settings.index";
-import { Route as AppSettingsBillingRouteImport } from "./routes/_app.settings.billing";
+import { Route as RecoverVerifyRouteImport } from "./routes/recover.verify";
+import { Route as SSlugRouteImport } from "./routes/s.$slug";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
   getParentRoute: () => rootRouteImport,
 } as any);
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: "/forgot-password",
-  path: "/forgot-password",
+const RecoverRoute = RecoverRouteImport.update({
+  id: "/recover",
+  path: "/recover",
   getParentRoute: () => rootRouteImport,
 } as any);
-const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+const UnlockRoute = UnlockRouteImport.update({
+  id: "/unlock",
+  path: "/unlock",
   getParentRoute: () => rootRouteImport,
 } as any);
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: "/reset-password",
-  path: "/reset-password",
-  getParentRoute: () => rootRouteImport,
-} as any);
-const SignupRoute = SignupRouteImport.update({
-  id: "/signup",
-  path: "/signup",
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: "/welcome",
+  path: "/welcome",
   getParentRoute: () => rootRouteImport,
 } as any);
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -55,109 +48,94 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: "/dashboard",
   getParentRoute: () => AppRoute,
 } as any);
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: "/profile",
-  path: "/profile",
-  getParentRoute: () => AppRoute,
-} as any);
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: "/settings",
   path: "/settings",
   getParentRoute: () => AppRoute,
 } as any);
-const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => AppSettingsRoute,
+const RecoverVerifyRoute = RecoverVerifyRouteImport.update({
+  id: "/verify",
+  path: "/verify",
+  getParentRoute: () => RecoverRoute,
 } as any);
-const AppSettingsBillingRoute = AppSettingsBillingRouteImport.update({
-  id: "/billing",
-  path: "/billing",
-  getParentRoute: () => AppSettingsRoute,
+const SSlugRoute = SSlugRouteImport.update({
+  id: "/s/$slug",
+  path: "/s/$slug",
+  getParentRoute: () => rootRouteImport,
 } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/signup": typeof SignupRoute;
+  "/recover": typeof RecoverRouteWithChildren;
+  "/unlock": typeof UnlockRoute;
+  "/welcome": typeof WelcomeRoute;
   "/dashboard": typeof AppDashboardRoute;
-  "/profile": typeof AppProfileRoute;
-  "/settings": typeof AppSettingsRouteWithChildren;
-  "/settings/billing": typeof AppSettingsBillingRoute;
-  "/settings/": typeof AppSettingsIndexRoute;
+  "/settings": typeof AppSettingsRoute;
+  "/recover/verify": typeof RecoverVerifyRoute;
+  "/s/$slug": typeof SSlugRoute;
 }
 export interface FileRoutesByTo {
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/signup": typeof SignupRoute;
+  "/recover": typeof RecoverRouteWithChildren;
+  "/unlock": typeof UnlockRoute;
+  "/welcome": typeof WelcomeRoute;
   "/dashboard": typeof AppDashboardRoute;
-  "/profile": typeof AppProfileRoute;
+  "/settings": typeof AppSettingsRoute;
+  "/recover/verify": typeof RecoverVerifyRoute;
+  "/s/$slug": typeof SSlugRoute;
   "/": typeof AppIndexRoute;
-  "/settings/billing": typeof AppSettingsBillingRoute;
-  "/settings": typeof AppSettingsIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/_app": typeof AppRouteWithChildren;
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/signup": typeof SignupRoute;
+  "/recover": typeof RecoverRouteWithChildren;
+  "/unlock": typeof UnlockRoute;
+  "/welcome": typeof WelcomeRoute;
   "/_app/dashboard": typeof AppDashboardRoute;
-  "/_app/profile": typeof AppProfileRoute;
-  "/_app/settings": typeof AppSettingsRouteWithChildren;
+  "/_app/settings": typeof AppSettingsRoute;
+  "/recover/verify": typeof RecoverVerifyRoute;
+  "/s/$slug": typeof SSlugRoute;
   "/_app/": typeof AppIndexRoute;
-  "/_app/settings/billing": typeof AppSettingsBillingRoute;
-  "/_app/settings/": typeof AppSettingsIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | "/"
-    | "/forgot-password"
-    | "/login"
-    | "/reset-password"
-    | "/signup"
+    | "/recover"
+    | "/unlock"
+    | "/welcome"
     | "/dashboard"
-    | "/profile"
     | "/settings"
-    | "/settings/billing"
-    | "/settings/";
+    | "/recover/verify"
+    | "/s/$slug";
   fileRoutesByTo: FileRoutesByTo;
   to:
-    | "/forgot-password"
-    | "/login"
-    | "/reset-password"
-    | "/signup"
+    | "/recover"
+    | "/unlock"
+    | "/welcome"
     | "/dashboard"
-    | "/profile"
-    | "/"
-    | "/settings/billing"
-    | "/settings";
+    | "/settings"
+    | "/recover/verify"
+    | "/s/$slug"
+    | "/";
   id:
     | "__root__"
     | "/_app"
-    | "/forgot-password"
-    | "/login"
-    | "/reset-password"
-    | "/signup"
+    | "/recover"
+    | "/unlock"
+    | "/welcome"
     | "/_app/dashboard"
-    | "/_app/profile"
     | "/_app/settings"
-    | "/_app/"
-    | "/_app/settings/billing"
-    | "/_app/settings/";
+    | "/recover/verify"
+    | "/s/$slug"
+    | "/_app/";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren;
-  ForgotPasswordRoute: typeof ForgotPasswordRoute;
-  LoginRoute: typeof LoginRoute;
-  ResetPasswordRoute: typeof ResetPasswordRoute;
-  SignupRoute: typeof SignupRoute;
+  RecoverRoute: typeof RecoverRouteWithChildren;
+  UnlockRoute: typeof UnlockRoute;
+  WelcomeRoute: typeof WelcomeRoute;
+  SSlugRoute: typeof SSlugRoute;
 }
 
 declare module "@tanstack/react-router" {
@@ -169,32 +147,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/forgot-password": {
-      id: "/forgot-password";
-      path: "/forgot-password";
-      fullPath: "/forgot-password";
-      preLoaderRoute: typeof ForgotPasswordRouteImport;
+    "/recover": {
+      id: "/recover";
+      path: "/recover";
+      fullPath: "/recover";
+      preLoaderRoute: typeof RecoverRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/login": {
-      id: "/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof LoginRouteImport;
+    "/unlock": {
+      id: "/unlock";
+      path: "/unlock";
+      fullPath: "/unlock";
+      preLoaderRoute: typeof UnlockRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/reset-password": {
-      id: "/reset-password";
-      path: "/reset-password";
-      fullPath: "/reset-password";
-      preLoaderRoute: typeof ResetPasswordRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/signup": {
-      id: "/signup";
-      path: "/signup";
-      fullPath: "/signup";
-      preLoaderRoute: typeof SignupRouteImport;
+    "/welcome": {
+      id: "/welcome";
+      path: "/welcome";
+      fullPath: "/welcome";
+      preLoaderRoute: typeof WelcomeRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/_app/": {
@@ -211,13 +182,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDashboardRouteImport;
       parentRoute: typeof AppRoute;
     };
-    "/_app/profile": {
-      id: "/_app/profile";
-      path: "/profile";
-      fullPath: "/profile";
-      preLoaderRoute: typeof AppProfileRouteImport;
-      parentRoute: typeof AppRoute;
-    };
     "/_app/settings": {
       id: "/_app/settings";
       path: "/settings";
@@ -225,59 +189,54 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppSettingsRouteImport;
       parentRoute: typeof AppRoute;
     };
-    "/_app/settings/": {
-      id: "/_app/settings/";
-      path: "/";
-      fullPath: "/settings/";
-      preLoaderRoute: typeof AppSettingsIndexRouteImport;
-      parentRoute: typeof AppSettingsRoute;
+    "/recover/verify": {
+      id: "/recover/verify";
+      path: "/verify";
+      fullPath: "/recover/verify";
+      preLoaderRoute: typeof RecoverVerifyRouteImport;
+      parentRoute: typeof RecoverRoute;
     };
-    "/_app/settings/billing": {
-      id: "/_app/settings/billing";
-      path: "/billing";
-      fullPath: "/settings/billing";
-      preLoaderRoute: typeof AppSettingsBillingRouteImport;
-      parentRoute: typeof AppSettingsRoute;
+    "/s/$slug": {
+      id: "/s/$slug";
+      path: "/s/$slug";
+      fullPath: "/s/$slug";
+      preLoaderRoute: typeof SSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
     };
   }
 }
 
-interface AppSettingsRouteChildren {
-  AppSettingsBillingRoute: typeof AppSettingsBillingRoute;
-  AppSettingsIndexRoute: typeof AppSettingsIndexRoute;
-}
-
-const AppSettingsRouteChildren: AppSettingsRouteChildren = {
-  AppSettingsBillingRoute: AppSettingsBillingRoute,
-  AppSettingsIndexRoute: AppSettingsIndexRoute,
-};
-
-const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
-  AppSettingsRouteChildren,
-);
-
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute;
-  AppProfileRoute: typeof AppProfileRoute;
-  AppSettingsRoute: typeof AppSettingsRouteWithChildren;
+  AppSettingsRoute: typeof AppSettingsRoute;
   AppIndexRoute: typeof AppIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
-  AppProfileRoute: AppProfileRoute,
-  AppSettingsRoute: AppSettingsRouteWithChildren,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
+interface RecoverRouteChildren {
+  RecoverVerifyRoute: typeof RecoverVerifyRoute;
+}
+
+const RecoverRouteChildren: RecoverRouteChildren = {
+  RecoverVerifyRoute: RecoverVerifyRoute,
+};
+
+const RecoverRouteWithChildren =
+  RecoverRoute._addFileChildren(RecoverRouteChildren);
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  ForgotPasswordRoute: ForgotPasswordRoute,
-  LoginRoute: LoginRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
-  SignupRoute: SignupRoute,
+  RecoverRoute: RecoverRouteWithChildren,
+  UnlockRoute: UnlockRoute,
+  WelcomeRoute: WelcomeRoute,
+  SSlugRoute: SSlugRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,10 +6,11 @@
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
-    "sail": false,
+    "sail": true,
     "skills": [
+        "infer-conventions",
         "laravel-best-practices",
-        "socialite-development",
-        "pest-testing"
+        "testing-best-practices",
+        "socialite-development"
     ]
 }

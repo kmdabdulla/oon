@@ -1,26 +1,37 @@
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 
-import { fetchCsrfCookie } from "@/features/auth/api/auth";
-import { meQuery } from "@/features/auth/hooks/useAuthQuery";
-import { authStore, setAuthenticated, setGuest } from "@/features/auth/store";
+import { fetchCsrfCookie } from "@/features/access/api/access";
+import { sessionQuery } from "@/features/access/hooks/useAccessQuery";
+import {
+    accessStore,
+    setLoading,
+    setReady,
+    setWelcome,
+} from "@/features/access/store";
 import { normalizeError } from "@/lib/errors/apiError";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     {
         beforeLoad: async ({ context }) => {
-            if (authStore.state.status !== "idle") {
+            if (accessStore.state.status !== "idle") {
                 return;
             }
 
-            authStore.setState((state) => ({ ...state, status: "loading" }));
+            setLoading();
 
             try {
                 await fetchCsrfCookie();
-                const user = await context.queryClient.ensureQueryData(meQuery);
-                setAuthenticated(user);
+                const session =
+                    await context.queryClient.ensureQueryData(sessionQuery);
+
+                if (session.status === "ready" && session.user) {
+                    setReady(session.user);
+                } else {
+                    setWelcome();
+                }
             } catch (error) {
-                setGuest();
+                setWelcome();
 
                 if (normalizeError(error).status !== 401) {
                     console.error("Failed to bootstrap session:", error);
