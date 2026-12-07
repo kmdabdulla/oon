@@ -6,10 +6,14 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [tanstackRouter(), react(), tailwindcss()],
+    plugins: [
+        tanstackRouter({ quoteStyle: "double", semicolons: true }),
+        react(),
+        tailwindcss(),
+    ],
     resolve: {
         alias: {
-            "@": path.resolve(__dirname, "./src"),
+            "@": path.resolve(import.meta.dirname, "./src"),
         },
     },
     server: {
