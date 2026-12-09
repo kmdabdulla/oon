@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('web')->group(function () {
     Route::get('/session', [SessionController::class, 'show'])->middleware('throttle:60,1');
     Route::post('/workspaces', [SessionController::class, 'store'])->middleware('throttle:10,1');
-    Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:unlock');
 
     Route::post('/recovery', [RecoveryController::class, 'store'])->middleware('throttle:recovery');
     Route::post('/recovery/verify', [RecoveryController::class, 'verify'])->middleware('throttle:10,1');

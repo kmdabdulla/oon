@@ -25,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('unlock', fn (Request $request) => app()->isLocal()
+            ? Limit::none()
+            : Limit::perMinute(30)->by($request->ip()));
+
         RateLimiter::for('recovery', fn (Request $request) => Limit::perHour(3)
             ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
     }
