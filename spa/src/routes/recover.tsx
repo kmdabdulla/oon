@@ -1,7 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { accessStore } from "@/features/access/store";
-import { RecoverPage } from "@/features/access/pages/RecoverPage";
 
 export const Route = createFileRoute("/recover")({
     beforeLoad: () => {
@@ -9,5 +8,5 @@ export const Route = createFileRoute("/recover")({
             throw redirect({ to: "/" });
         }
     },
-    component: RecoverPage,
+    component: () => <Outlet />,
 });

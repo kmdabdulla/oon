@@ -16,6 +16,7 @@ import { Route as WelcomeRouteImport } from "./routes/welcome";
 import { Route as AppIndexRouteImport } from "./routes/_app.index";
 import { Route as AppDashboardRouteImport } from "./routes/_app.dashboard";
 import { Route as AppSettingsRouteImport } from "./routes/_app.settings";
+import { Route as RecoverIndexRouteImport } from "./routes/recover.index";
 import { Route as RecoverVerifyRouteImport } from "./routes/recover.verify";
 import { Route as SSlugRouteImport } from "./routes/s.$slug";
 
@@ -53,6 +54,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: "/settings",
   getParentRoute: () => AppRoute,
 } as any);
+const RecoverIndexRoute = RecoverIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => RecoverRoute,
+} as any);
 const RecoverVerifyRoute = RecoverVerifyRouteImport.update({
   id: "/verify",
   path: "/verify",
@@ -73,9 +79,9 @@ export interface FileRoutesByFullPath {
   "/settings": typeof AppSettingsRoute;
   "/recover/verify": typeof RecoverVerifyRoute;
   "/s/$slug": typeof SSlugRoute;
+  "/recover/": typeof RecoverIndexRoute;
 }
 export interface FileRoutesByTo {
-  "/recover": typeof RecoverRouteWithChildren;
   "/unlock": typeof UnlockRoute;
   "/welcome": typeof WelcomeRoute;
   "/dashboard": typeof AppDashboardRoute;
@@ -83,6 +89,7 @@ export interface FileRoutesByTo {
   "/recover/verify": typeof RecoverVerifyRoute;
   "/s/$slug": typeof SSlugRoute;
   "/": typeof AppIndexRoute;
+  "/recover": typeof RecoverIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -95,6 +102,7 @@ export interface FileRoutesById {
   "/recover/verify": typeof RecoverVerifyRoute;
   "/s/$slug": typeof SSlugRoute;
   "/_app/": typeof AppIndexRoute;
+  "/recover/": typeof RecoverIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -106,17 +114,18 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/settings"
     | "/recover/verify"
-    | "/s/$slug";
+    | "/s/$slug"
+    | "/recover/";
   fileRoutesByTo: FileRoutesByTo;
   to:
-    | "/recover"
     | "/unlock"
     | "/welcome"
     | "/dashboard"
     | "/settings"
     | "/recover/verify"
     | "/s/$slug"
-    | "/";
+    | "/"
+    | "/recover";
   id:
     | "__root__"
     | "/_app"
@@ -127,7 +136,8 @@ export interface FileRouteTypes {
     | "/_app/settings"
     | "/recover/verify"
     | "/s/$slug"
-    | "/_app/";
+    | "/_app/"
+    | "/recover/";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -189,6 +199,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppSettingsRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/recover/": {
+      id: "/recover/";
+      path: "/";
+      fullPath: "/recover/";
+      preLoaderRoute: typeof RecoverIndexRouteImport;
+      parentRoute: typeof RecoverRoute;
+    };
     "/recover/verify": {
       id: "/recover/verify";
       path: "/verify";
@@ -222,10 +239,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 interface RecoverRouteChildren {
   RecoverVerifyRoute: typeof RecoverVerifyRoute;
+  RecoverIndexRoute: typeof RecoverIndexRoute;
 }
 
 const RecoverRouteChildren: RecoverRouteChildren = {
   RecoverVerifyRoute: RecoverVerifyRoute,
+  RecoverIndexRoute: RecoverIndexRoute,
 };
 
 const RecoverRouteWithChildren =
