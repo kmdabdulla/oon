@@ -2,7 +2,7 @@
 
 - The **private username is the edit credential**. Treat it like a password: never log it, never include it in boot/public responses, and only return it from owner-authenticated endpoints.
 - Store the username encrypted and searchable only through `username_lookup` (HMAC-SHA256 with `APP_KEY`). Keep `APP_KEY` stable and backed up.
-- Unlock is username-only. After **five failed attempts per IP**, block username entry and require the recovery email. Return `429` with `Retry-After`; clear the throttle after successful recovery.
+- Unlock is username-only. After **five failed attempts per IP**, block username entry and require the recovery email. Return `429` with `Retry-After`; clear the throttle after successful recovery. `APP_ENV=local` bypasses this gate for development; tests and production must enforce it.
 - Recovery requests are generic and rate-limited (three per hour per email + IP). Tokens are SHA-256 hashed, expire in 30 minutes, and are single-use by clearing `recovery_token_hash` and `recovery_token_expires_at`.
 - The recovery email link opens a confirmation page. Consume the token only when the user clicks the recovery button, not on page load.
 - Sessions last 30 days. Lock logs out and invalidates the session. Keep session regeneration on start, unlock, and recovery.

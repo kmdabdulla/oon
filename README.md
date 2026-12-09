@@ -69,6 +69,8 @@ bun run dev
 
 The SPA runs at **http://localhost:5174**.
 
+The five-attempt unlock gate is bypassed while `APP_ENV=local` so you can test freely. It remains enforced in tests and production.
+
 ## Access flow
 
 1. **First visit** — `Start a new journal`. No username, email, or password prompt.

@@ -239,7 +239,7 @@ One `users` row is the owner **and** the journal workspace. All future lists/res
   - `users.username_lookup` is a deterministic HMAC-SHA256 blind index (`APP_KEY`) used for lookup and uniqueness. Keep `APP_KEY` stable.
   - `users.email` is nullable and recovery-only.
   - No PIN and no password.
-- `POST /api/unlock` accepts only the private username. Five failed attempts per IP block username entry; the owner must use email recovery. Successful recovery clears the limit.
+- `POST /api/unlock` accepts only the private username. Five failed attempts per IP block username entry; the owner must use email recovery. Successful recovery clears the limit. **`APP_ENV=local` bypasses the five-attempt gate for development; tests and production still enforce it.**
 - `POST /api/recovery` is generic and rate-limited (3/hour per email+IP). Recovery tokens are SHA-256 hashed in `users.recovery_token_hash`, expire in 30 minutes, and are single-use by clearing the columns.
 - `POST /api/lock` logs out and invalidates the session. Sessions last 30 days (`SESSION_LIFETIME=43200`).
 - Sharing uses a random read-only slug on `users.share_slug` and `share_enabled`; public page is `/s/{slug}`. It never exposes the username or email. The current public payload is a placeholder (`lists: []`) until the data layer exists.

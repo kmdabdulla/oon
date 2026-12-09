@@ -15,11 +15,19 @@ class UnlockThrottle
 
     public function tooMany(Request $request): bool
     {
+        if (app()->isLocal()) {
+            return false;
+        }
+
         return RateLimiter::tooManyAttempts($this->key($request), self::MAX_ATTEMPTS);
     }
 
     public function hit(Request $request): void
     {
+        if (app()->isLocal()) {
+            return;
+        }
+
         RateLimiter::hit($this->key($request), self::DECAY_SECONDS);
     }
 
