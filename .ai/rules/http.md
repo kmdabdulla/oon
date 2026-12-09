@@ -12,4 +12,5 @@
   - `404` for disabled/unknown public shares
   - `429` with `Retry-After` for throttled unlock/recovery
 - Keep public and sensitive endpoints throttled. Use named limiters for recovery and the controller-level IP throttle for username attempts. Return generic messages; do not reveal whether a username, email, or share exists.
+- `APP_ENV=local` bypasses route `throttle` middleware via `App\Http\Middleware\ThrottleRequests` and the five-attempt unlock gate via `UnlockThrottle`. Tests and production must enforce all limits.
 - Add no password reset, OAuth, email verification, registration, or profile/password routes. The only access routes are the ones documented in `AGENTS.md`.

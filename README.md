@@ -69,7 +69,7 @@ bun run dev
 
 The SPA runs at **http://localhost:5174**.
 
-The five-attempt unlock gate and the 30/minute unlock route throttle are bypassed while `APP_ENV=local` so you can test freely. They remain enforced in tests and production.
+All route rate limits and the five-attempt unlock gate are bypassed while `APP_ENV=local` so you can test freely. They remain enforced in tests and production.
 
 ## Access flow
 
