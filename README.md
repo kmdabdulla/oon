@@ -23,7 +23,7 @@ The **data layer is next**: lists, restaurants, dishes, images, search, and the 
 | Frontend | React 19, Vite 8, TypeScript 6, Tailwind 4, TanStack Router/Query/Store, Base UI + shadcn-style components |
 | Data | MySQL 8.4, Redis |
 | Dev | Laravel Sail (Docker), Bun 1.4 |
-| Mail | Local log driver; queued recovery mail; Resend optional in production |
+| Mail | Resend for live recovery mail; queued; log fallback for offline work |
 
 There is no password login, OAuth, PIN, account model, or billing. One `users` row is the owner and the journal workspace. Lists and restaurants will attach to `user_id`.
 
@@ -40,7 +40,17 @@ vendor/bin/sail artisan migrate
 
 Laravel runs at **http://localhost**. MySQL and Redis run in Sail. The queue worker is part of the Compose stack.
 
-Local mail uses the `log` driver. Recovery links appear in:
+Recovery mail is queued. For live delivery, configure Resend and a verified sender:
+
+```dotenv
+MAIL_MAILER=resend
+MAIL_FROM_ADDRESS="verified@yourdomain.com"
+RESEND_API_KEY=
+```
+
+Then restart the queue worker (`vendor/bin/sail restart queue`) so it picks up the new mail config.
+
+For offline work, set `MAIL_MAILER=log` and read the recovery link from:
 
 ```text
 storage/logs/laravel.log

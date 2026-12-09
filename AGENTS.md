@@ -198,8 +198,8 @@ Never hand-edit the Boost templates or the generated block to "fix" removed cont
   - `cd spa && bun run dev`
   - Do not start or kill the Vite dev server unless the user asks.
 - Start containers with `vendor/bin/sail up -d`; logs with `vendor/bin/sail logs <service>`.
-- Local mail uses `MAIL_MAILER=log`; the recovery email and link appear in `storage/logs/laravel.log`.
-- Redis is used for sessions, cache, queues, and rate limiting. The `queue` container must be running for queued recovery mail.
+- Recovery mail is queued. The local `.env` uses Resend with a verified sender; if no Resend key is available, set `MAIL_MAILER=log` and read the link in `storage/logs/laravel.log`.
+- Restart the `queue` container after changing mail config. Redis is used for sessions, cache, queues, and rate limiting.
 
 ## Project TODOs
 
