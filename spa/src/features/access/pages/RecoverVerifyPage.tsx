@@ -1,10 +1,4 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import {
-    Link,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -14,56 +8,23 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { normalizeError } from "@/lib/errors/apiError";
 
-import { useSaveSecurity, useVerifyRecovery } from "../hooks/useAccess";
+import { useVerifyRecovery } from "../hooks/useAccess";
 import { useAccessStatus } from "../store";
-import { saveAccessSchema } from "../schemas/accessSchemas";
 
 export function RecoverVerifyPage() {
-    const navigate = useNavigate();
     const { token } = useSearch({ from: "/recover/verify" });
+    const navigate = useNavigate();
     const status = useAccessStatus();
     const verify = useVerifyRecovery();
-    const save = useSaveSecurity();
-    const [username, setUsername] = useState("");
-    const [email, setEmail] = useState("");
-    const [submitted, setSubmitted] = useState(false);
-
     const verifyError = verify.error
         ? normalizeError(verify.error).message
         : null;
-    const saveError = save.error ? normalizeError(save.error).message : null;
-    const currentUsername = username || verify.data?.username || "";
-    const currentEmail = email || verify.data?.user.email || "";
 
     const handleVerify = () => {
         verify.mutate(token, {
-            onSuccess: (result) => {
-                setUsername(result.username ?? "");
-                setEmail(result.user.email ?? "");
-            },
-        });
-    };
-
-    const handleSave = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-
-        const validation = saveAccessSchema.safeParse({
-            username: currentUsername,
-            email: currentEmail,
-        });
-
-        if (!validation.success) {
-            setSubmitted(true);
-
-            return;
-        }
-
-        save.mutate(validation.data, {
             onSuccess: () => {
                 void navigate({ to: "/" });
             },
@@ -92,86 +53,6 @@ export function RecoverVerifyPage() {
                         >
                             Request a new link
                         </Link>
-                    </CardContent>
-                </Card>
-            </AuthLayout>
-        );
-    }
-
-    if (verify.data) {
-        return (
-            <AuthLayout>
-                <Card className="w-full max-w-sm">
-                    <CardHeader className="text-center">
-                        <CardTitle className="text-xl">
-                            Access recovered
-                        </CardTitle>
-                        <CardDescription>
-                            This device is now trusted. Keep your private
-                            username or choose a new one.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
-                        <form
-                            onSubmit={handleSave}
-                            className="flex flex-col gap-4"
-                        >
-                            <div className="flex flex-col gap-2">
-                                <Label htmlFor="recovered-username">
-                                    Private username
-                                </Label>
-                                <Input
-                                    id="recovered-username"
-                                    value={currentUsername}
-                                    onChange={(event) =>
-                                        setUsername(event.target.value)
-                                    }
-                                    autoCapitalize="none"
-                                    spellCheck={false}
-                                    required
-                                />
-                                <p className="text-muted-foreground text-xs">
-                                    Keep this private. Anyone with it can edit
-                                    your journal.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col gap-2">
-                                <Label htmlFor="recovered-email">
-                                    Recovery email
-                                </Label>
-                                <Input
-                                    id="recovered-email"
-                                    type="email"
-                                    value={currentEmail}
-                                    onChange={(event) =>
-                                        setEmail(event.target.value)
-                                    }
-                                    autoComplete="email"
-                                    required
-                                />
-                            </div>
-
-                            {(submitted || save.isError) && saveError && (
-                                <p className="text-destructive text-sm">
-                                    {saveError}
-                                </p>
-                            )}
-
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={save.isPending}
-                            >
-                                {save.isPending
-                                    ? "Saving…"
-                                    : "Save and continue"}
-                            </Button>
-                        </form>
-
-                        <p className="text-muted-foreground text-xs">
-                            Keeping the same username? Just save it again.
-                        </p>
                     </CardContent>
                 </Card>
             </AuthLayout>
@@ -213,7 +94,7 @@ export function RecoverVerifyPage() {
                     <CardTitle className="text-xl">Recover access</CardTitle>
                     <CardDescription>
                         Confirm that you want to use this recovery link on this
-                        device.
+                        device. You&apos;ll be taken straight to your journal.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">

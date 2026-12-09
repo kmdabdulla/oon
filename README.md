@@ -77,7 +77,7 @@ All route rate limits and the five-attempt unlock gate are bypassed while `APP_E
 2. **Save access** in Settings — choose a private username and recovery email.
 3. **New device** — enter the private username only.
 4. **Five failed attempts** — username entry is blocked; recover via the recovery email.
-5. **Recovery link** — confirm on the page, then keep or change the username.
+5. **Recovery link** — confirm on the page, then go straight to your journal. Username and recovery email changes live in Settings.
 6. **Share** — create a random read-only link from Settings. It never contains the username or email.
 
 The username is treated like a password:

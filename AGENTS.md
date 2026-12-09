@@ -283,7 +283,7 @@ The SPA lives in `spa/` and is run by the user with Bun. Use Bun only: `bun add`
   - `/welcome` — one-click start or open existing
   - `/unlock` — private username only
   - `/recover` — email recovery request
-  - `/recover/verify?token=...` — confirmation page, then keep/change username
+  - `/recover/verify?token=...` — confirmation page, then sign in and redirect to the journal. Username/email changes are in Settings.
   - `/s/$slug` — public read-only placeholder
   - `_app/dashboard` — journal placeholder
   - `_app/settings` — access and sharing settings
