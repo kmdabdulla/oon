@@ -2,14 +2,16 @@
 
 ## Data Layer
 
-- [ ] Plan and add lists, restaurants, and dishes owned by `user_id`
-- [ ] Add ratings, favourites, notes, visit/tried dates, and tags
+- [x] Add restaurants and dishes owned by `user_id` (single journal)
+- [x] Add dish notes, tags, and 1–5 star ratings
+- [x] Add Google Places restaurant search and manual entry
+- [x] Replace the placeholder public share page with real entries
+- [x] Add journal search, status filters, tag filters, and stats
 - [ ] Add image upload/storage and a default share cover
-- [ ] Add Google Places restaurant search and manual entry
-- [ ] Replace the placeholder public share page with real entries
-- [ ] Add per-list share links and share enable/disable controls
-- [ ] Add search, filters, and stats
-- [ ] Decide whether lists use a direct `food_list_id` or a many-to-many restaurant/list relation
+- [ ] Add favourites and visit/tried dates
+- [ ] Add per-list share links (workspace share currently covers the whole journal)
+- [ ] Add multiple lists/journals and decide on the restaurant/list relation
+- [ ] Add pagination or virtualization if journals grow past a few hundred entries
 
 ## Access Layer Follow-ups
 
@@ -21,10 +23,11 @@
 
 ## Frontend
 
-- [ ] Replace the dashboard placeholder with the real journal
-- [ ] Mobile pass on welcome, unlock, recovery, and settings
-- [ ] Add a proper empty state and loading skeletons for the data layer
+- [x] Replace the dashboard placeholder with the real journal
+- [x] Add empty states and loading skeletons for the data layer
+- [ ] Mobile pass on welcome, unlock, recovery, settings, and journal
 - [ ] Add copy/QR affordances for public share links if useful
+- [ ] Add frontend journal tests if the SPA grows complex
 
 ## Tooling & Deployment
 

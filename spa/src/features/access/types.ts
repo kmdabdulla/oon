@@ -1,3 +1,5 @@
+import type { PublicRestaurant } from "@/features/restaurants/types";
+
 export interface SessionUser {
     id: string;
     name: string;
@@ -32,7 +34,7 @@ export interface RecoveryResult {
 
 export interface PublicWorkspace {
     name: string;
-    lists: unknown[];
+    restaurants: PublicRestaurant[];
 }
 
 export type ShareAction = "enable" | "disable" | "rotate";

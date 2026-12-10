@@ -25,7 +25,7 @@ it('creates and serves a read-only public share page', function () {
     $public = $this->getJson('/api/public/workspaces/'.$slug)
         ->assertOk()
         ->assertJsonPath('data.name', $user->name)
-        ->assertJsonPath('data.lists', []);
+        ->assertJsonPath('data.restaurants', []);
 
     expect($public->json('data'))
         ->not->toHaveKey('username')

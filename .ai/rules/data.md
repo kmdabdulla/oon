@@ -1,7 +1,7 @@
 # Data and Migration Rules
 
 - One `users` row is the owner **and** the journal workspace. Do not add `accounts`, `devices`, `user_social_accounts`, or `password_reset_tokens` tables.
-- Use UUID primary keys (`HasVersion4Uuids`) and soft deletes for owner data. Future lists, restaurants, and dishes must belong to `user_id`.
+- Use UUID primary keys (`HasVersion4Uuids`) and soft deletes for owner data. Lists and restaurants attach to `user_id`; dishes attach to a restaurant. One journal per owner for now.
 - The private username is a credential:
   - store the reversible value with Laravel's `encrypted` cast in `username_encrypted`
   - store a deterministic HMAC-SHA256 blind index in `username_lookup`
@@ -13,4 +13,5 @@
 - Mirror a database default in the model's `$attributes` only when application code must observe it before persistence (for example `share_enabled = false`).
 - Define foreign keys deliberately with `constrained()` and the correct delete behavior. Add indexes for real query patterns; avoid duplicate single-column indexes.
 - Use Eloquent relationships and scopes. Prefer `whereBelongsTo()` and eager loading. Use deterministic `ORDER BY` with a unique tie-breaker for pagination.
-- The next data layer must be planned before adding tables. The public share payload is intentionally a placeholder (`lists: []`) until then.
+- The restaurant/dish layer is live: `restaurants` keep name, address, city, country, cuisine, website, status, private notes, and an optional per-user `google_place_id`; `dishes` keep name, private notes, lowercase tags, and an optional 1–5 rating.
+- Do not add menu import, prices, dish photos, restaurant ratings, coordinates, price level, or Google rating fields without approval. Keep personal notes out of the public payload.

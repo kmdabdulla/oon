@@ -6,7 +6,10 @@ use App\Http\Controllers\Access\RecoveryController;
 use App\Http\Controllers\Access\SecurityController;
 use App\Http\Controllers\Access\SessionController;
 use App\Http\Controllers\Access\UnlockController;
+use App\Http\Controllers\DishController;
+use App\Http\Controllers\PlacesController;
 use App\Http\Controllers\PublicWorkspace\WorkspaceController;
+use App\Http\Controllers\RestaurantController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {
@@ -28,5 +31,20 @@ Route::middleware('web')->group(function () {
         Route::get('/security/username', [SecurityController::class, 'revealUsername']);
         Route::get('/security/username-suggestion', [SecurityController::class, 'suggestUsername']);
         Route::post('/security/share', [SecurityController::class, 'share']);
+
+        Route::get('/restaurants', [RestaurantController::class, 'index']);
+        Route::post('/restaurants', [RestaurantController::class, 'store']);
+        Route::get('/restaurants/{restaurant}', [RestaurantController::class, 'show']);
+        Route::put('/restaurants/{restaurant}', [RestaurantController::class, 'update']);
+        Route::delete('/restaurants/{restaurant}', [RestaurantController::class, 'destroy']);
+
+        Route::post('/restaurants/{restaurant}/dishes', [DishController::class, 'store']);
+        Route::put('/dishes/{dish}', [DishController::class, 'update']);
+        Route::delete('/dishes/{dish}', [DishController::class, 'destroy']);
+
+        Route::post('/places/autocomplete', [PlacesController::class, 'autocomplete'])
+            ->middleware('throttle:places');
+        Route::post('/places/details', [PlacesController::class, 'details'])
+            ->middleware('throttle:places');
     });
 });

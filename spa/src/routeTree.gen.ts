@@ -19,6 +19,8 @@ import { Route as AppSettingsRouteImport } from "./routes/_app.settings";
 import { Route as RecoverIndexRouteImport } from "./routes/recover.index";
 import { Route as RecoverVerifyRouteImport } from "./routes/recover.verify";
 import { Route as SSlugRouteImport } from "./routes/s.$slug";
+import { Route as AppRestaurantsRestaurantIdRouteImport } from "./routes/_app.restaurants.$restaurantId";
+import { Route as AppRestaurantsNewRouteImport } from "./routes/_app.restaurants.new";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
@@ -69,6 +71,17 @@ const SSlugRoute = SSlugRouteImport.update({
   path: "/s/$slug",
   getParentRoute: () => rootRouteImport,
 } as any);
+const AppRestaurantsRestaurantIdRoute =
+  AppRestaurantsRestaurantIdRouteImport.update({
+    id: "/restaurants/$restaurantId",
+    path: "/restaurants/$restaurantId",
+    getParentRoute: () => AppRoute,
+  } as any);
+const AppRestaurantsNewRoute = AppRestaurantsNewRouteImport.update({
+  id: "/restaurants/new",
+  path: "/restaurants/new",
+  getParentRoute: () => AppRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
@@ -80,6 +93,8 @@ export interface FileRoutesByFullPath {
   "/recover/verify": typeof RecoverVerifyRoute;
   "/s/$slug": typeof SSlugRoute;
   "/recover/": typeof RecoverIndexRoute;
+  "/restaurants/$restaurantId": typeof AppRestaurantsRestaurantIdRoute;
+  "/restaurants/new": typeof AppRestaurantsNewRoute;
 }
 export interface FileRoutesByTo {
   "/unlock": typeof UnlockRoute;
@@ -90,6 +105,8 @@ export interface FileRoutesByTo {
   "/s/$slug": typeof SSlugRoute;
   "/": typeof AppIndexRoute;
   "/recover": typeof RecoverIndexRoute;
+  "/restaurants/$restaurantId": typeof AppRestaurantsRestaurantIdRoute;
+  "/restaurants/new": typeof AppRestaurantsNewRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -103,6 +120,8 @@ export interface FileRoutesById {
   "/s/$slug": typeof SSlugRoute;
   "/_app/": typeof AppIndexRoute;
   "/recover/": typeof RecoverIndexRoute;
+  "/_app/restaurants/$restaurantId": typeof AppRestaurantsRestaurantIdRoute;
+  "/_app/restaurants/new": typeof AppRestaurantsNewRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -115,7 +134,9 @@ export interface FileRouteTypes {
     | "/settings"
     | "/recover/verify"
     | "/s/$slug"
-    | "/recover/";
+    | "/recover/"
+    | "/restaurants/$restaurantId"
+    | "/restaurants/new";
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/unlock"
@@ -125,7 +146,9 @@ export interface FileRouteTypes {
     | "/recover/verify"
     | "/s/$slug"
     | "/"
-    | "/recover";
+    | "/recover"
+    | "/restaurants/$restaurantId"
+    | "/restaurants/new";
   id:
     | "__root__"
     | "/_app"
@@ -137,7 +160,9 @@ export interface FileRouteTypes {
     | "/recover/verify"
     | "/s/$slug"
     | "/_app/"
-    | "/recover/";
+    | "/recover/"
+    | "/_app/restaurants/$restaurantId"
+    | "/_app/restaurants/new";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -220,6 +245,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof SSlugRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/_app/restaurants/$restaurantId": {
+      id: "/_app/restaurants/$restaurantId";
+      path: "/restaurants/$restaurantId";
+      fullPath: "/restaurants/$restaurantId";
+      preLoaderRoute: typeof AppRestaurantsRestaurantIdRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/restaurants/new": {
+      id: "/_app/restaurants/new";
+      path: "/restaurants/new";
+      fullPath: "/restaurants/new";
+      preLoaderRoute: typeof AppRestaurantsNewRouteImport;
+      parentRoute: typeof AppRoute;
+    };
   }
 }
 
@@ -227,12 +266,16 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute;
   AppSettingsRoute: typeof AppSettingsRoute;
   AppIndexRoute: typeof AppIndexRoute;
+  AppRestaurantsRestaurantIdRoute: typeof AppRestaurantsRestaurantIdRoute;
+  AppRestaurantsNewRoute: typeof AppRestaurantsNewRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppRestaurantsRestaurantIdRoute: AppRestaurantsRestaurantIdRoute,
+  AppRestaurantsNewRoute: AppRestaurantsNewRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);

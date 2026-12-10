@@ -243,7 +243,7 @@ One `users` row is the owner **and** the journal workspace. All future lists/res
 - **Local rate-limit exception:** `APP_ENV=local` bypasses every route `throttle` middleware through `App\Http\Middleware\ThrottleRequests`, and `UnlockThrottle` skips the five-attempt gate. Tests and production enforce all limits. Never weaken production throttling.
 - `POST /api/recovery` is generic and rate-limited (3/hour per email+IP). Recovery tokens are SHA-256 hashed in `users.recovery_token_hash`, expire in 30 minutes, and are single-use by clearing the columns.
 - `POST /api/lock` logs out and invalidates the session. Sessions last 30 days (`SESSION_LIFETIME=43200`).
-- Sharing uses a random read-only slug on `users.share_slug` and `share_enabled`; public page is `/s/{slug}`. It never exposes the username or email. The current public payload is a placeholder (`lists: []`) until the data layer exists.
+- Sharing uses a random read-only slug on `users.share_slug` and `share_enabled`; public page is `/s/{slug}`. It never exposes the username, email, or personal notes. The public payload contains the display name plus restaurants and their dishes.
 
 ### Routes
 
@@ -251,6 +251,9 @@ One `users` row is the owner **and** the journal workspace. All future lists/res
 - `POST /api/unlock`
 - `POST /api/recovery`, `POST /api/recovery/verify`
 - `GET/PUT /api/security`, `GET /api/security/username`, `GET /api/security/username-suggestion`, `POST /api/security/share`
+- `GET/POST /api/restaurants`, `GET/PUT/DELETE /api/restaurants/{restaurant}`
+- `POST /api/restaurants/{restaurant}/dishes`, `PUT/DELETE /api/dishes/{dish}`
+- `POST /api/places/autocomplete`, `POST /api/places/details`
 - `GET /api/public/workspaces/{workspace:share_slug}`
 
 All `/api` access routes use the `web` middleware and the `auth` guard, not Sanctum stateful detection. The SPA uses the CSRF cookie and session cookie.
@@ -260,10 +263,12 @@ All `/api` access routes use the `web` middleware and the `auth` guard, not Sanc
 - Controller → Form Request → Service → Repository → Model.
 - Controllers are thin and own `Auth::login`/`Auth::logout`.
 - Access services: `App\Services\Access\{UsernameService,SecurityService,UnlockThrottle,RecoveryService,ShareService}`.
-- `UserRepository` is the only place with Eloquent user queries.
-- Resources use the `{data: ...}` envelope: `UserResource`, `SecurityResource`, `PublicWorkspaceResource`.
-- The username is returned only through owner-authenticated endpoints; never include it in boot, public, or log output.
-- Tests: Pest feature tests in `tests/Feature/Access/`; `LazilyRefreshDatabase`; `Cache::flush()` between tests for rate limiters.
+- Restaurant services: `App\Services\Restaurants\{RestaurantService,DishService}` with `RestaurantRepository` and `DishRepository`.
+- Google Places: `App\Contracts\PlacesProvider` is bound to `App\Services\Places\GooglePlacesProvider` in `AppServiceProvider`.
+- `UserRepository` is the only place with user queries; restaurant and dish queries live in their repositories.
+- Resources use the `{data: ...}` envelope: `UserResource`, `SecurityResource`, `RestaurantResource`, `DishResource`, `PublicWorkspaceResource`, `PublicRestaurantResource`, `PublicDishResource`.
+- Owner endpoints return `404` for another owner's restaurant or dish. `RestaurantPolicy` and `DishPolicy` handle ownership checks.
+- Tests: Pest feature tests in `tests/Feature/Access/` and `tests/Feature/Restaurants/`; `LazilyRefreshDatabase`; `Cache::flush()` between tests for rate limiters.
 
 ### Removed template code
 
@@ -284,8 +289,10 @@ The SPA lives in `spa/` and is run by the user with Bun. Use Bun only: `bun add`
   - `/unlock` — private username only
   - `/recover` — email recovery request
   - `/recover/verify?token=...` — confirmation page, then sign in and redirect to the journal. Username/email changes are in Settings.
-  - `/s/$slug` — public read-only placeholder
-  - `_app/dashboard` — journal placeholder
+  - `/s/$slug` — public read-only journal
+  - `_app/dashboard` — journal list with search, filters, and stats
+  - `_app/restaurants/new` — Google Places search plus manual restaurant form
+  - `_app/restaurants/$restaurantId` — restaurant details, dish editor, tag filter
   - `_app/settings` — access and sharing settings
 - Settings uses `SaveAccessCard` (suggested/editable username + recovery email, reveal/copy/change) and `ShareCard` (create/copy/rotate/disable public link).
 - No PIN UI. No login/signup/password pages. No account/profile/billing pages.
@@ -299,6 +306,35 @@ The SPA lives in `spa/` and is run by the user with Bun. Use Bun only: `bun add`
 - Dark mode remains default. Use existing UI primitives and the card/banner/form patterns.
 - Saved username is masked by default; Reveal calls the authenticated owner endpoint. Never expose it on the public share page.
 
-## Next: Data Layer
+## Data Layer — Restaurants & Dishes
 
-The next phase adds lists, restaurants, dishes, and real public share content, all owned by `user_id`. Do not add those tables until the data-layer plan is agreed. The current public share page intentionally shows an empty placeholder.
+One journal per owner. Lists and multiple journals are deliberately deferred; every restaurant belongs to `user_id` and every dish belongs to a restaurant.
+
+### Schema
+
+- `restaurants`: `user_id`, nullable `google_place_id` (unique per user), name, formatted address, city, country, cuisine, website, status (`visited` / `wishlist`), notes. Soft deletes. Indexed by `(user_id, status)` and `(user_id, cuisine)`.
+- `dishes`: `restaurant_id`, name, notes, `tags` JSON, nullable `rating` from 1 to 5. Soft deletes.
+- Tags are lowercased, trimmed, deduplicated, and capped at 20 by `DishService`.
+- No menu import, prices, photos, restaurant rating, coordinates, price level, or Google rating fields. Google only supplies search/prefill data.
+
+### Google Places
+
+- `GOOGLE_MAPS_API_KEY` lives in `.env` and flows through `config('services.google_maps.key')`; never expose it to the SPA.
+- The provider uses Places API (New) autocomplete/details with a lean field mask. Details are cached for 30 days.
+- `throttle:places` allows 60 requests/minute per user or IP. Local bypasses throttles; tests and production enforce them.
+- `Http::fake()` tests cover parsing, caching, validation, missing config, and auth.
+
+### Ownership and sharing
+
+- `RestaurantPolicy` and `DishPolicy` scope reads and writes by owner; another owner's records return `404`.
+- The public workspace payload includes the display name, restaurants, dishes, tags, ratings, and status. Restaurant/dish notes and all access fields stay private.
+- The share page is read-only and has no owner actions.
+
+### SPA
+
+- `src/features/restaurants/` holds the journal, add page, detail page, search, forms, stars, hooks, and types.
+- `_app/dashboard` is the journal: stats, text search, status filter, and restaurant cards.
+- `_app/restaurants/new` searches Google Places, prefills the form, and keeps a manual fallback.
+- `_app/restaurants/$restaurantId` shows private notes, the dish list, star ratings, tag filters, and edit/delete flows. Deletes use two-step confirmation.
+- Dishes use a five-star picker; clicking the selected star clears the rating.
+- Keep personal notes off the public page unless the product decision changes.

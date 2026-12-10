@@ -4,7 +4,7 @@ A private food journal for the restaurants and dishes you have tried. Start inst
 
 ## Status
 
-The **access layer is complete**:
+The **access layer and restaurant journal are in place**:
 
 - anonymous journal creation
 - private username + recovery email
@@ -12,8 +12,13 @@ The **access layer is complete**:
 - five-attempt limit with email recovery
 - read-only public share links
 - access and sharing settings
+- restaurant search via Google Places with manual fallback
+- tried / want to try status and private restaurant notes
+- dish logging with notes, tags, and 1–5 star ratings
+- journal search, status filters, and stats
+- real read-only public share page
 
-The **data layer is next**: lists, restaurants, dishes, images, search, and the real public share page. The current public page is a placeholder.
+Still to come: multiple lists, images, favourites/visit dates, and per-list sharing.
 
 ## Stack
 
@@ -25,7 +30,7 @@ The **data layer is next**: lists, restaurants, dishes, images, search, and the 
 | Dev | Laravel Sail (Docker), Bun 1.4 |
 | Mail | Resend for live recovery mail; queued; log fallback for offline work |
 
-There is no password login, OAuth, PIN, account model, or billing. One `users` row is the owner and the journal workspace. Lists and restaurants will attach to `user_id`.
+There is no password login, OAuth, PIN, account model, or billing. One `users` row is the owner and the journal workspace. Restaurants and dishes attach to `user_id`.
 
 ## Local development
 
@@ -39,6 +44,14 @@ vendor/bin/sail artisan migrate
 ```
 
 Laravel runs at **http://localhost**. MySQL and Redis run in Sail. The queue worker is part of the Compose stack.
+
+Restaurant search uses Google Places. Add a Places API (New) key to `.env`:
+
+```dotenv
+GOOGLE_MAPS_API_KEY=
+```
+
+Manual restaurant entry works without a key.
 
 Recovery mail is queued. For live delivery, configure Resend and a verified sender:
 
@@ -132,11 +145,16 @@ vendor/bin/sail bin pint --dirty --format agent
 
 ```text
 app/Http/Controllers/Access/     session, unlock, recovery, security
+app/Http/Controllers/            restaurants, dishes, places
 app/Services/Access/             username, security, recovery, sharing, throttle
+app/Services/Restaurants/        restaurant and dish services
+app/Services/Places/             Google Places provider
 app/Repositories/UserRepository  the only user query layer
 spa/src/features/access/         access store, queries, pages, settings cards
-spa/src/routes/                  welcome, unlock, recovery, settings, public share
+spa/src/features/restaurants/    journal, search, restaurant and dish editors
+spa/src/routes/                  welcome, unlock, recovery, journal, settings, public share
 tests/Feature/Access/            access feature tests
+tests/Feature/Restaurants/       restaurant, dish, Places, public share tests
 ```
 
 ## AI guidance
@@ -148,11 +166,11 @@ tests/Feature/Access/            access feature tests
 
 ## Next
 
-Plan the data layer before adding tables. The expected next entities are:
+The journal now covers restaurants and dishes. The next agreed work is:
 
-- lists (multiple journals/collections per owner)
-- restaurants
-- dishes
-- tags, ratings, notes, images
-- public share content and per-list share links
-- Google Places search and image storage
+- multiple lists/collections per owner and per-list share links
+- image upload/storage and a default share cover
+- favourites and visit/tried dates
+- optional Google Places enrichment beyond search/prefill
+
+Do not add menu import, prices, restaurant ratings, or dish photos until the product calls for them.

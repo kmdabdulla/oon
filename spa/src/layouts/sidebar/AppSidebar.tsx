@@ -18,7 +18,7 @@ import { initials } from "@/lib/utils";
 
 const navMain: NavItem[] = [
     {
-        title: "Dashboard",
+        title: "Journal",
         to: "/dashboard",
         icon: <LayoutDashboardIcon />,
     },
@@ -38,10 +38,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton
-                            size="lg"
-                            render={<Link to="/" />}
-                        >
+                        <SidebarMenuButton size="lg" render={<Link to="/" />}>
                             <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg text-xs font-medium">
                                 {initials(name)}
                             </div>

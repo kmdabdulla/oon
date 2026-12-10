@@ -14,5 +14,6 @@
   - inline banners for success/failure
   - dark mode remains the default
 - The private username is masked by default. Reveal only through the authenticated owner endpoint; never render it on `/s/$slug` or in a public API response.
-- Do not reintroduce login, signup, password, OAuth, profile, billing, or PIN screens. The only access routes are `/welcome`, `/unlock`, `/recover`, `/recover/verify`, `/settings`, and `/s/$slug`.
+- Do not reintroduce login, signup, password, OAuth, profile, billing, or PIN screens. The access routes are `/welcome`, `/unlock`, `/recover`, `/recover/verify`, `/settings`, and `/s/$slug`.
+- Journal routes are `/dashboard` (list, search, filters, stats), `/restaurants/new` (Places search plus manual form), and `/restaurants/$restaurantId` (details, dishes, tags, stars). Keep restaurant and dish notes private; they must not render on `/s/$slug`.
 - Run `bun run typecheck`, `bun run lint`, and `bun run build` after frontend changes. Restart Vite only if the user asks or new routes do not appear.

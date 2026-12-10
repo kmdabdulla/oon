@@ -16,7 +16,7 @@ class PublicWorkspaceResource extends JsonResource
     {
         return [
             'name' => $this->name,
-            'lists' => [],
+            'restaurants' => PublicRestaurantResource::collection($this->whenLoaded('restaurants')),
         ];
     }
 }
